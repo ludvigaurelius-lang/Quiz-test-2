@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="sv" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>WWII Flash-Quiz • Historisk Träning</title>
+
+  <!-- Inline SVG Favicon & Apple Touch Icon -->
+  <link id="app-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e293b'/%3E%3Ccircle cx='256' cy='256' r='190' fill='none' stroke='%23d97706' stroke-width='20'/%3E%3Cpolygon points='256,95 298,210 420,210 322,282 358,398 256,326 154,398 190,282 92,210 214,210' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link id="apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231e293b'/%3E%3Ccircle cx='256' cy='256' r='190' fill='none' stroke='%23d97706' stroke-width='20'/%3E%3Cpolygon points='256,95 298,210 420,210 322,282 358,398 256,326 154,398 190,282 92,210 214,210' fill='%23f59e0b'/%3E%3C/svg%3E">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            military: {
+              950: '#0a0f18',
+              900: '#111827',
+              800: '#1e293b',
+              700: '#334155',
+              olive: '#3f4a3c',
+              amber: '#d97706',
+              gold: '#f59e0b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* Förhindra oönskad touch-markering och elastisk scroll */
+    html, body {
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    input {
+      user-select: auto;
+    }
+    /* Anpassad scrollbar för startskärm/resultatskärm vid små skärmar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 9999px;
+    }
+    /* Nedräkningsanimation */
+    @keyframes shrinkBar {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+    .animate-countdown {
+      transform-origin: left center;
+      animation-name: shrinkBar;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+  </style>
+
+  <!-- Dynamiskt PWA Web App Manifest via Script -->
+  <script>
+    (function setupPWAManifest() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1e293b"/><circle cx="256" cy="256" r="190" fill="none" stroke="#d97706" stroke-width="20"/><polygon points="256,95 298,210 420,210 322,282 358,398 256,326 154,398 190,282 92,210 214,210" fill="#f59e0b"/></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      const manifest = {
+        name: "WWII Flash-Quiz",
+        short_name: "WWII Quiz",
+        description: "Interaktivt flashcard-quiz med 10 centrala begrepp om Andra världskriget.",
+        start_url: window.location.href,
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#0a0f18",
+        theme_color: "#0f172a",
+        icons: [
+          {
+            src: iconUrl,
+            sizes: "192x192",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          },
+          {
+            src: iconUrl,
+            sizes: "512x512",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      };
+
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestURL = URL.createObjectURL(blob);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = manifestURL;
+      document.head.appendChild(link);
+    })();
+  </script>
+</head>
+<body class="bg-military-950 text-slate-100 font-sans antialiased selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- Huvudcontainer: Låst till exakt 100dvh utan yttre scroll -->
+  <div id="app" class="h-dvh w-full max-w-md mx-auto flex flex-col overflow-hidden bg-gradient-to-b from-slate-900 via-military-950 to-slate-950 border-x border-slate-800/80 shadow-2xl relative">
+
+    <!-- =====================================================================
+         VY 1: STARTSKÄRM
+    ====================================================================== -->
+    <section id="view-start" class="flex-1 flex flex-col justify-between p-4 sm:p-5 overflow-y-auto custom-scroll">
+      <!-- Topprad: Emblem & Ljud-toggle -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-inner">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-widest text-amber-400/90 block">Arkiv • 1939–1945</span>
+            <h1 class="text-lg font-extrabold tracking-tight text-white leading-none">Andra världskriget</h1>
+          </div>
+        </div>
+
+        <!-- Ljud & Vibration Toggle -->
+        <button id="btn-sound-toggle" type="button" aria-label="Växla ljud och vibration"
+          class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-amber-400 transition active:scale-95 flex items-center gap-1.5 text-xs font-semibold">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">Ljud på</span>
+        </button>
+      </div>
+
+      <!-- Hero / Introduktion -->
+      <div class="my-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-950/80 text-emerald-400 border border-emerald-700/50">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            10 Nyckelbegrepp
+          </span>
+          <span id="progress-badge" class="text-xs font-mono text-slate-400">Nivå 1 upplåst</span>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Träna på de viktigaste vändpunkterna, slagen och begreppen från andra världskriget. Få <strong class="text-amber-400">10/10 rätt</strong> för att låsa upp nästa svårighetsnivå.
+        </p>
+      </div>
+
+      <!-- Spellägen -->
+      <div class="space-y-3 my-auto">
+        <!-- Läge 1: Standard (Flerval • 3 nivåer) -->
+        <div class="bg-slate-900/95 border border-slate-700/80 rounded-2xl p-3.5 shadow-md">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <span>🎯 Standard</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">Flerval</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Välj rätt förklaring bland 5 alternativ</p>
+            </div>
+          </div>
+
+          <!-- Nivåväljare (1, 2, 3) -->
+          <div class="grid grid-cols-3 gap-2 mt-2.5">
+            <button type="button" data-level="1" class="level-btn group flex flex-col items-center justify-center p-2.5 rounded-xl border transition active:scale-95 bg-amber-600/20 border-amber-500 text-white">
+              <span class="text-xs font-bold">Nivå 1</span>
+              <span class="text-[10px] text-amber-200/80 mt-0.5">Grund</span>
+            </button>
+
+            <button type="button" id="btn-level-2" data-level="2" class="level-btn group flex flex-col items-center justify-center p-2.5 rounded-xl border transition active:scale-95 bg-slate-800/80 border-slate-700 text-slate-400">
+              <span class="text-xs font-bold flex items-center gap-1"><span class="lock-icon">🔒</span> Nivå 2</span>
+              <span class="text-[10px] opacity-80 mt-0.5">Utan emoji</span>
+            </button>
+
+            <button type="button" id="btn-level-3" data-level="3" class="level-btn group flex flex-col items-center justify-center p-2.5 rounded-xl border transition active:scale-95 bg-slate-800/80 border-slate-700 text-slate-400">
+              <span class="text-xs font-bold flex items-center gap-1"><span class="lock-icon">🔒</span> Nivå 3</span>
+              <span class="text-[10px] opacity-80 mt-0.5">Mästare</span>
+            </button>
+          </div>
+          <p id="lock-hint" class="text-[11px] text-amber-400/90 mt-2 hidden text-center font-medium"></p>
+        </div>
+
+        <!-- Läge 2: Expert (Skriv själv) -->
+        <button id="btn-start-expert" type="button"
+          class="w-full text-left bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-750 border border-amber-500/40 hover:border-amber-400 rounded-2xl p-3.5 shadow-md transition active:scale-[0.99] flex items-center justify-between group">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span>⌨️ Expertläge</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-700 text-slate-200 border border-slate-600">Skriv själv</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Läs förklaringen och skriv in begreppet (tolerant stavning)</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-bold shadow group-hover:translate-x-0.5 transition">
+            →
+          </div>
+        </button>
+      </div>
+
+      <!-- Hopfällbar faktaruta längst ner (<details>) -->
+      <details class="mt-3 bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden group">
+        <summary class="p-3 text-xs font-semibold text-slate-300 hover:text-white cursor-pointer flex items-center justify-between list-none select-none">
+          <span class="flex items-center gap-2">
+            <span class="text-amber-400">📜</span>
+            <span>Snabbguide & Tidslinje (1939–1945)</span>
+          </span>
+          <span class="text-slate-500 group-open:rotate-180 transition-transform duration-200">▼</span>
+        </summary>
+        <div class="px-3.5 pb-3.5 pt-1 text-xs text-slate-300 space-y-1.5 border-t border-slate-800/80 max-h-36 overflow-y-auto custom-scroll">
+          <div class="flex gap-2"><span class="font-mono text-amber-400 font-bold shrink-0">1939:</span><span>Tyskland invaderar Polen (1 sep) efter pakten med Sovjet. Storbritannien och Frankrike förklarar krig.</span></div>
+          <div class="flex gap-2"><span class="font-mono text-amber-400 font-bold shrink-0">1940:</span><span>Blixtkrig i Västeuropa. Slaget om Storbritannien utkämpas i luften.</span></div>
+          <div class="flex gap-2"><span class="font-mono text-amber-400 font-bold shrink-0">1941:</span><span>Operation Barbarossa (Tyskland anfaller Sovjet) samt Pearl Harbor (USA dras in i kriget).</span></div>
+          <div class="flex gap-2"><span class="font-mono text-amber-400 font-bold shrink-0">42–43:</span><span>Vändpunkten vid Stalingrad. Förintelsen systematiseras i förintelseläger.</span></div>
+          <div class="flex gap-2"><span class="font-mono text-amber-400 font-bold shrink-0">1944:</span><span>D-dagen i Normandie öppnar västfronten mot Nazityskland.</span></div>
+          <div class="flex gap-2"><span class="font-mono text-amber-400 font-bold shrink-0">1945:</span><span>Jaltakonferensen, Tysklands kapitulation i maj och atombomberna över Japan i augusti.</span></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- =====================================================================
+         VY 2: SPELPLAN (100 % scrollfri, h-dvh, solitt byte högst upp)
+    ====================================================================== -->
+    <section id="view-game" class="hidden flex-1 flex flex-col justify-between p-3 sm:p-4 overflow-hidden select-none">
+
+      <!-- ÖVRE OMRÅDE: Antingen Kortets framsida ELLER Solitt Feedback-kort -->
+      <div class="shrink-0">
+        <!-- 1. FRAMSIDA (Döljs helt med 'hidden' vid svar) -->
+        <div id="card-front" class="bg-slate-900 border border-slate-700/90 rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col justify-between min-h-[148px] sm:min-h-[164px]">
+          <!-- Statusrad i kortet -->
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <button id="btn-quit-game" type="button" class="text-xs font-semibold text-slate-400 hover:text-white px-2 py-1 -ml-2 rounded-lg hover:bg-slate-800 transition">
+              ✕ Avbryt
+            </button>
+            <div class="flex items-center gap-2">
+              <span id="game-mode-badge" class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-amber-400 border border-slate-700">
+                Nivå 1
+              </span>
+              <span id="game-counter" class="text-xs font-mono font-bold text-slate-200 bg-slate-800 px-2.5 py-0.5 rounded-full border border-slate-700">
+                1 / 10
+              </span>
+            </div>
+          </div>
+
+          <!-- Progress-linje -->
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-3">
+            <div id="game-progress-bar" class="h-full bg-amber-500 transition-all duration-300" style="width: 10%"></div>
+          </div>
+
+          <!-- Kortets huvudinnehåll (Begrepp i Standard, Förklaring i Expert) -->
+          <div class="flex-1 flex flex-col items-center justify-center text-center px-1">
+            <div id="card-emoji" class="text-3xl sm:text-4xl mb-1.5 drop-shadow">⚡</div>
+            <h2 id="card-prompt" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-snug">
+              Blixtkrig
+            </h2>
+            <p id="card-subhint" class="text-[11px] text-slate-400 mt-1">
+              Välj rätt förklaring nedan
+            </p>
+          </div>
+        </div>
+
+        <!-- 2. FEEDBACK-RUTA (Solitt ogenomskinligt byte högst upp, ingen 3D-vändning) -->
+        <div id="card-feedback" role="button" tabindex="0" aria-label="Tryck för att gå vidare"
+          class="hidden rounded-2xl p-3.5 sm:p-4 shadow-2xl border-2 cursor-pointer relative overflow-hidden min-h-[148px] sm:min-h-[164px] flex flex-col justify-between transition-colors">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span id="feedback-badge" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-black/25 text-white">
+                ✓ Rätt svar!
+              </span>
+              <span class="text-[11px] font-medium text-white/85">Tryck för nästa →</span>
+            </div>
+            <h3 id="feedback-title" class="text-base sm:text-lg font-extrabold text-white leading-tight mt-1">
+              Blixtkrig
+            </h3>
+            <p id="feedback-body" class="text-xs sm:text-sm text-white/95 leading-snug mt-1 font-medium">
+              Förklaring visas här.
+            </p>
+            <p id="feedback-extra" class="text-[11px] sm:text-xs text-white/90 bg-black/25 rounded-lg px-2.5 py-1.5 mt-2 hidden leading-snug border border-white/15">
+            </p>
+          </div>
+
+          <!-- Tunn vit nedräkningsmätare längst ner -->
+          <div class="w-full h-1.5 bg-black/30 rounded-full overflow-hidden mt-3">
+            <div id="feedback-timer-bar" class="h-full bg-white w-full"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEDRE OMRÅDE: Svarsalternativ (Standard) ELLER Textinmatning (Expert) -->
+      <div class="flex-1 flex flex-col justify-end mt-2.5 overflow-hidden">
+
+        <!-- Standardläge: 5 kompakta svarsknappar -->
+        <div id="options-container" class="flex flex-col justify-between gap-1.5 sm:gap-2 h-full max-h-[380px]">
+          <!-- Genereras dynamiskt av JS -->
+        </div>
+
+        <!-- Expertläge: Inmatningsformulär -->
+        <form id="expert-form" class="hidden flex-col justify-center gap-3 my-auto bg-slate-900/95 border border-slate-800 rounded-2xl p-4 shadow-lg">
+          <div>
+            <label for="expert-input" class="block text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1.5">
+              Vilket historiskt begrepp beskrivs?
+            </label>
+            <input id="expert-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"
+              placeholder="Skriv begreppet här..."
+              class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border-2 border-slate-700 focus:border-amber-500 focus:outline-none text-white text-base font-semibold placeholder:text-slate-500 transition">
+          </div>
+          <button id="btn-expert-submit" type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg transition">
+            Svara
+          </button>
+          <p class="text-[11px] text-slate-400 text-center">
+            Tips: Mindre stavfel på mobiltangentbordet godkänns automatiskt.
+          </p>
+        </form>
+
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VY 3: RESULTATSKÄRM (Slutskärm)
+    ====================================================================== -->
+    <section id="view-result" class="hidden flex-1 flex flex-col justify-between p-4 sm:p-5 overflow-y-auto custom-scroll">
+      <div>
+        <!-- Rubrik -->
+        <div class="text-center mb-3">
+          <span id="result-tag" class="inline-block text-[11px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 mb-1">
+            Uppdrag slutfört
+          </span>
+          <h2 id="result-heading" class="text-2xl font-extrabold text-white tracking-tight">
+            Resultatrapport
+          </h2>
+        </div>
+
+        <!-- Högkontrast Poängtavla -->
+        <div class="bg-slate-900 border border-slate-700/90 rounded-2xl p-4 shadow-xl mb-3">
+          <div class="flex items-end justify-between mb-2">
+            <div>
+              <span class="text-xs text-slate-400 block">Poäng</span>
+              <div class="text-3xl font-black text-white">
+                <span id="result-score" class="text-amber-400">10</span> <span class="text-lg text-slate-400 font-bold">/ 10</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-slate-400 block">Träffsäkerhet</span>
+              <span id="result-percent" class="text-2xl font-extrabold text-emerald-400">100%</span>
+            </div>
+          </div>
+
+          <!-- Visuell resultatstapel -->
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+            <div id="result-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-700" style="width: 100%"></div>
+          </div>
+
+          <p id="result-message" class="text-xs text-slate-300 mt-3 leading-relaxed">
+            Perfekt resultat! Nästa nivå har låsts upp.
+          </p>
+        </div>
+
+        <!-- Lista över missade begrepp ("Att öva extra på") -->
+        <div id="missed-section" class="hidden bg-slate-900/90 border border-rose-900/60 rounded-2xl p-3.5 mb-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-400 mb-2 flex items-center gap-1.5">
+            <span>📌</span>
+            <span>Att öva extra på (<span id="missed-count">0</span>)</span>
+          </h3>
+          <ul id="missed-list" class="space-y-2 max-h-44 overflow-y-auto custom-scroll pr-1">
+            <!-- Fylls i dynamiskt -->
+          </ul>
+        </div>
+      </div>
+
+      <!-- Åtgärdsknappar längst ner -->
+      <div class="space-y-2 pt-2">
+        <button id="btn-next-level" type="button"
+          class="hidden w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg transition active:scale-[0.99]">
+          Gå vidare till Nivå 2 →
+        </button>
+
+        <button id="btn-retry" type="button"
+          class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-md transition active:scale-[0.99]">
+          ↻ Spela igen
+        </button>
+
+        <button id="btn-home" type="button"
+          class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition active:scale-[0.99]">
+          Tillbaka till startmenyn
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. DATA: 10 CENTRALA BEGREPP OM ANDRA VÄRLDSKRIGET
+     * =========================================================================
+     */
+    const FLASHCARDS = [
+      {
+        id: 1,
+        term: "Blixtkrig",
+        emoji: "⚡",
+        definition: "Tysk anfallstaktik där stridsvagnar, flyg och infanteri samverkar i högt tempo för att snabbt krossa fienden.",
+        altDefinition: "Snabb mobil krigföring (Blitzkrieg) som kombinerade pansarstyrkor och flygbombningar för att överrumpla försvararen."
+      },
+      {
+        id: 2,
+        term: "Slaget vid Stalingrad",
+        emoji: "🏭",
+        definition: "Blodigt avgörande slag på östfronten 1942–1943 där Sovjet omringade och besegrade den tyska armén.",
+        altDefinition: "Krigets stora vändpunkt i Europa vintern 1942/43 då Röda armén stoppade Nazitysklands framryckning vid Volga."
+      },
+      {
+        id: 3,
+        term: "D-dagen",
+        emoji: "🏖️",
+        definition: "De allierades gigantiska landstigning i Normandie den 6 juni 1944 för att befria Västeuropa.",
+        altDefinition: "Operation Overlord den 6 juni 1944, då västallierade trupper korsade Engelska kanalen och öppnade en ny front i Frankrike."
+      },
+      {
+        id: 4,
+        term: "Pearl Harbor",
+        emoji: "⚓",
+        definition: "Japans överraskande flyganfall mot USA:s flottbas på Hawaii den 7 december 1941.",
+        altDefinition: "Det japanska angreppet mot den amerikanska Stillahavsflottan 1941 som fick USA att gå med i andra världskriget."
+      },
+      {
+        id: 5,
+        term: "Molotov-Ribbentrop-pakten",
+        emoji: "📜",
+        definition: "Icke-angreppspakt mellan Nazityskland och Sovjet 1939 som i hemlighet delade upp Östeuropa.",
+        altDefinition: "Avtalet mellan Hitler och Stalin i augusti 1939 som säkrade tysk rygg inför invasionen av Polen."
+      },
+      {
+        id: 6,
+        term: "Förintelsen",
+        emoji: "🕯️",
+        definition: "Nazitysklands systematiska folkmord där omkring sex miljoner europeiska judar och andra grupper mördades.",
+        altDefinition: "Det industriellt organiserade massmordet i koncentrations- och förintelseläger under Nazitysklands styre."
+      },
+      {
+        id: 7,
+        term: "Slaget om Storbritannien",
+        emoji: "✈️",
+        definition: "Luftkrig sommaren 1940 där det brittiska flygvapnet RAF stoppade Tysklands planer på invasion.",
+        altDefinition: "Den första stora militärkampanjen som utkämpades helt i luften, där radar och jaktplan räddade Storbritannien."
+      },
+      {
+        id: 8,
+        term: "Manhattanprojektet",
+        emoji: "☢️",
+        definition: "Det topphemliga amerikanska forskningsprogrammet som utvecklade världens första atombomber.",
+        altDefinition: "Hemligt allierat vetenskapsprojekt lett av Robert Oppenheimer som resulterade i kärnvapnen mot Hiroshima och Nagasaki."
+      },
+      {
+        id: 9,
+        term: "Operation Barbarossa",
+        emoji: "❄️",
+        definition: "Kodnamnet för Nazitysklands storskaliga invasion av Sovjetunionen i juni 1941.",
+        altDefinition: "Hitlers plötsliga anfall mot sin tidigare paktpartner i öster sommaren 1941, vilket öppnade den enorma östfronten."
+      },
+      {
+        id: 10,
+        term: "Jaltakonferensen",
+        emoji: "🤝",
+        definition: "Toppmöte i februari 1945 mellan Churchill, Roosevelt och Stalin om Europas uppdelning efter kriget.",
+        altDefinition: "De tre stora allierade ledarnas möte på Krim 1945 där Tysklands ockupationszoner och FN:s grundande planerades."
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. LJUD & HAPTIK (Web Audio API + navigator.vibrate)
+     * =========================================================================
+     */
+    const AudioEngine = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function init() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, type, duration, delay = 0, gainVal = 0.14) {
+        if (!enabled) return;
+        init();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) playTone(523.25, 'sine', 0.12, 0, 0.1);
+          return enabled;
+        },
+        playClick: () => {
+          playTone(420, 'triangle', 0.06, 0, 0.08);
+        },
+        playCorrect: () => {
+          playTone(523.25, 'sine', 0.16, 0, 0.15);     // C5
+          playTone(659.25, 'sine', 0.22, 0.09, 0.15);  // E5
+          if (enabled && navigator.vibrate) navigator.vibrate(40);
+        },
+        playWrong: () => {
+          playTone(190, 'sawtooth', 0.22, 0, 0.12);
+          playTone(145, 'sawtooth', 0.28, 0.12, 0.12);
+          if (enabled && navigator.vibrate) navigator.vibrate([70, 50, 90]);
+        },
+        playFanfare: () => {
+          playTone(523.25, 'triangle', 0.18, 0, 0.15);
+          playTone(659.25, 'triangle', 0.18, 0.12, 0.15);
+          playTone(783.99, 'triangle', 0.18, 0.24, 0.15);
+          playTone(1046.5, 'triangle', 0.38, 0.36, 0.18);
+          if (enabled && navigator.vibrate) navigator.vibrate([50, 40, 80]);
+        }
+      };
+    })();
+
+    /**
+     * =========================================================================
+     * 3. STAVNINGSKONTROLL (Levenshtein & Normalisering för Expertläge)
+     * =========================================================================
+     */
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .trim()
+        .replace(/^(den|det|de)\s+/i, '') // Ta bort inledande artiklar
+        .replace(/[-–—]/g, ' ')           // Bindestreck till mellanslag
+        .replace(/[.,!?'"():;]/g, '')     // Ta bort skiljetecken
+        .replace(/\s+/g, ' ')             // Komprimera multipla mellanslag
+        .trim();
+    }
+
+    function levenshteinDistance(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,      // Radering
+            dp[i][j - 1] + 1,      // Infogning
+            dp[i - 1][j - 1] + cost // Ersättning
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function evaluateExpertAnswer(userInput, targetTerm) {
+      const cleanUser = normalizeText(userInput);
+      const cleanTarget = normalizeText(targetTerm);
+
+      if (!cleanUser) {
+        return { isCorrect: false, exactMatch: false };
+      }
+
+      if (cleanUser === cleanTarget) {
+        return { isCorrect: true, exactMatch: true };
+      }
+
+      // Toleransregler baserat på målordets längd (utan mellanslag)
+      const letterCount = cleanTarget.replace(/\s/g, '').length;
+      let maxErrors = 0;
+      if (letterCount >= 4 && letterCount <= 6) maxErrors = 1;
+      else if (letterCount >= 7 && letterCount <= 11) maxErrors = 2;
+      else if (letterCount >= 12) maxErrors = 3;
+
+      const dist = levenshteinDistance(cleanUser, cleanTarget);
+      if (dist <= maxErrors) {
+        return { isCorrect: true, exactMatch: false };
+      }
+
+      return { isCorrect: false, exactMatch: false };
+    }
+
+    /**
+     * =========================================================================
+     * 4. SPELTILLSTÅND & LAGRING
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'wwii_flashquiz_unlocked_level';
+
+    const state = {
+      unlockedLevel: Math.min(3, Math.max(1, parseInt(localStorage.getItem(STORAGE_KEY) || '1', 10))),
+      mode: 'standard', // 'standard' | 'expert'
+      level: 1,         // 1 | 2 | 3
+      deck: [],
+      currentIndex: 0,
+      score: 0,
+      missedCards: [],
+      isAnswering: false,
+      advanceTimer: null
+    };
+
+    // Hjälpfunktion för att blanda en array (Fisher-Yates)
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    /**
+     * =========================================================================
+     * 5. DOM-REFERENSER
+     * =========================================================================
+     */
+    const views = {
+      start: document.getElementById('view-start'),
+      game: document.getElementById('view-game'),
+      result: document.getElementById('view-result')
+    };
+
+    const el = {
+      soundToggle: document.getElementById('btn-sound-toggle'),
+      soundIcon: document.getElementById('sound-icon'),
+      soundLabel: document.getElementById('sound-label'),
+      progressBadge: document.getElementById('progress-badge'),
+      lockHint: document.getElementById('lock-hint'),
+      levelBtns: document.querySelectorAll('.level-btn'),
+      btnStartExpert: document.getElementById('btn-start-expert'),
+
+      // Spelskärm
+      btnQuitGame: document.getElementById('btn-quit-game'),
+      cardFront: document.getElementById('card-front'),
+      gameModeBadge: document.getElementById('game-mode-badge'),
+      gameCounter: document.getElementById('game-counter'),
+      gameProgressBar: document.getElementById('game-progress-bar'),
+      cardEmoji: document.getElementById('card-emoji'),
+      cardPrompt: document.getElementById('card-prompt'),
+      cardSubhint: document.getElementById('card-subhint'),
+
+      // Feedback-ruta
+      cardFeedback: document.getElementById('card-feedback'),
+      feedbackBadge: document.getElementById('feedback-badge'),
+      feedbackTitle: document.getElementById('feedback-title'),
+      feedbackBody: document.getElementById('feedback-body'),
+      feedbackExtra: document.getElementById('feedback-extra'),
+      feedbackTimerBar: document.getElementById('feedback-timer-bar'),
+
+      // Svarsytor
+      optionsContainer: document.getElementById('options-container'),
+      expertForm: document.getElementById('expert-form'),
+      expertInput: document.getElementById('expert-input'),
+
+      // Resultatskärm
+      resultTag: document.getElementById('result-tag'),
+      resultHeading: document.getElementById('result-heading'),
+      resultScore: document.getElementById('result-score'),
+      resultPercent: document.getElementById('result-percent'),
+      resultBar: document.getElementById('result-bar'),
+      resultMessage: document.getElementById('result-message'),
+      missedSection: document.getElementById('missed-section'),
+      missedCount: document.getElementById('missed-count'),
+      missedList: document.getElementById('missed-list'),
+      btnNextLevel: document.getElementById('btn-next-level'),
+      btnRetry: document.getElementById('btn-retry'),
+      btnHome: document.getElementById('btn-home')
+    };
+
+    /**
+     * =========================================================================
+     * 6. VYHANTERING & STARTSKÄRMSLOGIK
+     * =========================================================================
+     */
+    function switchView(viewName) {
+      Object.values(views).forEach(v => v.classList.add('hidden'));
+      views[viewName].classList.remove('hidden');
+    }
+
+    function updateStartScreenUI() {
+      el.progressBadge.textContent = `Nivå ${state.unlockedLevel} upplåst`;
+
+      el.levelBtns.forEach(btn => {
+        const lvl = parseInt(btn.dataset.level, 10);
+        const isUnlocked = lvl <= state.unlockedLevel;
+        const lockSpan = btn.querySelector('.lock-icon');
+
+        if (isUnlocked) {
+          btn.classList.remove('bg-slate-800/80', 'border-slate-700', 'text-slate-400', 'opacity-75');
+          btn.classList.add('bg-amber-600/20', 'border-amber-500', 'text-white', 'hover:bg-amber-600/30');
+          if (lockSpan) lockSpan.textContent = '★';
+        } else {
+          btn.classList.add('bg-slate-800/80', 'border-slate-700', 'text-slate-400', 'opacity-75');
+          btn.classList.remove('bg-amber-600/20', 'border-amber-500', 'text-white', 'hover:bg-amber-600/30');
+          if (lockSpan) lockSpan.textContent = '🔒';
+        }
+      });
+    }
+
+    el.soundToggle.addEventListener('click', () => {
+      const isOn = AudioEngine.toggle();
+      el.soundIcon.textContent = isOn ? '🔊' : '🔇';
+      el.soundLabel.textContent = isOn ? 'Ljud på' : 'Ljud av';
+      el.soundToggle.classList.toggle('text-amber-400', isOn);
+      el.soundToggle.classList.toggle('text-slate-400', !isOn);
+    });
+
+    el.levelBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lvl = parseInt(btn.dataset.level, 10);
+        if (lvl > state.unlockedLevel) {
+          AudioEngine.playWrong();
+          el.lockHint.textContent = `Få 10/10 rätt på Nivå ${lvl - 1} för att låsa upp Nivå ${lvl}!`;
+          el.lockHint.classList.remove('hidden');
+          setTimeout(() => el.lockHint.classList.add('hidden'), 3000);
+          return;
+        }
+        el.lockHint.classList.add('hidden');
+        AudioEngine.playClick();
+        startGame('standard', lvl);
+      });
+    });
+
+    el.btnStartExpert.addEventListener('click', () => {
+      AudioEngine.playClick();
+      startGame('expert', 1);
+    });
+
+    /**
+     * =========================================================================
+     * 7. SPELLOGIK & KORTVISNING
+     * =========================================================================
+     */
+    function startGame(mode, level = 1) {
+      clearTimeout(state.advanceTimer);
+      state.mode = mode;
+      state.level = level;
+      state.deck = shuffle(FLASHCARDS);
+      state.currentIndex = 0;
+      state.score = 0;
+      state.missedCards = [];
+      state.isAnswering = false;
+
+      // Ställ in lägesetikett
+      if (mode === 'expert') {
+        el.gameModeBadge.textContent = 'Expert • Skriv';
+      } else {
+        const levelNames = { 1: 'Nivå 1 • Grund', 2: 'Nivå 2 • Utan emoji', 3: 'Nivå 3 • Mästare' };
+        el.gameModeBadge.textContent = levelNames[level];
+      }
+
+      switchView('game');
+      renderCurrentCard();
+    }
+
+    function renderCurrentCard() {
+      clearTimeout(state.advanceTimer);
+      state.isAnswering = true;
+
+      const card = state.deck[state.currentIndex];
+      const total = state.deck.length;
+      const num = state.currentIndex + 1;
+
+      // Visa framsida och dölj feedback helt (ingen genomlysning)
+      el.cardFeedback.classList.add('hidden');
+      el.cardFront.classList.remove('hidden');
+
+      // Uppdatera räknare och progress-stapel
+      el.gameCounter.textContent = `${num} / ${total}`;
+      el.gameProgressBar.style.width = `${(num / total) * 100}%`;
+
+      if (state.mode === 'standard') {
+        // Hantera Emoji-visning baserat på nivå (Nivå 2 döljer emoji)
+        if (state.level === 2) {
+          el.cardEmoji.classList.add('hidden');
+        } else {
+          el.cardEmoji.textContent = card.emoji;
+          el.cardEmoji.classList.remove('hidden');
+        }
+
+        el.cardPrompt.textContent = card.term;
+        el.cardPrompt.className = 'text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-snug';
+        el.cardSubhint.textContent = state.level === 3
+          ? 'Mästarnivå: Välj den omformulerade förklaringen'
+          : 'Välj rätt förklaring nedan';
+
+        // Visa 5 svarsalternativ, dölj expert-formulär
+        el.expertForm.classList.add('hidden');
+        el.optionsContainer.classList.remove('hidden');
+        renderOptions(card);
+
+      } else {
+        // Expertläge: Visa förklaring på framsidan, dölj emoji
+        el.cardEmoji.classList.add('hidden');
+        el.cardPrompt.textContent = card.definition;
+        el.cardPrompt.className = 'text-sm sm:text-base font-semibold text-slate-100 leading-relaxed';
+        el.cardSubhint.textContent = 'Skriv in rätt historiskt begrepp nedan';
+
+        el.optionsContainer.classList.add('hidden');
+        el.expertForm.classList.remove('hidden');
+        el.expertForm.classList.add('flex');
+        el.expertInput.value = '';
+        setTimeout(() => el.expertInput.focus(), 60);
+      }
+    }
+
+    function renderOptions(correctCard) {
+      el.optionsContainer.innerHTML = '';
+
+      // Välj ut 4 slumpmässiga distraktorer från övriga kort
+      const distractors = shuffle(FLASHCARDS.filter(c => c.id !== correctCard.id)).slice(0, 4);
+      const choices = shuffle([correctCard, ...distractors]);
+
+      // Använd altDefinition på Nivå 3, annars standard definition
+      const defKey = state.level === 3 ? 'altDefinition' : 'definition';
+
+      choices.forEach((choiceCard, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full flex-1 text-left px-3 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 active:bg-slate-750 border border-slate-700/90 hover:border-amber-500/60 text-slate-100 transition active:scale-[0.99] flex items-center gap-2.5 shadow-sm overflow-hidden';
+
+        const letter = String.fromCharCode(65 + idx); // A, B, C, D, E
+        btn.innerHTML = `
+          <span class="shrink-0 w-6 h-6 rounded-lg bg-slate-800 border border-slate-600 text-amber-400 font-mono font-bold text-xs flex items-center justify-center">
+            ${letter}
+          </span>
+          <span class="text-xs sm:text-[13px] leading-snug font-medium line-clamp-3">
+            ${choiceCard[defKey]}
+          </span>
+        `;
+
+        btn.addEventListener('click', () => handleStandardAnswer(choiceCard));
+        el.optionsContainer.appendChild(btn);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 8. SVARSHANTERING & SOLIT FEEDBACK-BYTE
+     * =========================================================================
+     */
+    function handleStandardAnswer(selectedCard) {
+      if (!state.isAnswering) return;
+      state.isAnswering = false;
+
+      const currentCard = state.deck[state.currentIndex];
+      const defKey = state.level === 3 ? 'altDefinition' : 'definition';
+      const isCorrect = selectedCard.id === currentCard.id;
+
+      if (isCorrect) {
+        state.score++;
+        AudioEngine.playCorrect();
+        showFeedback({
+          isCorrect: true,
+          title: `${currentCard.emoji} ${currentCard.term}`,
+          body: currentCard[defKey],
+          extra: null
+        });
+      } else {
+        state.missedCards.push(currentCard);
+        AudioEngine.playWrong();
+        showFeedback({
+          isCorrect: false,
+          title: `Rätt svar: ${currentCard.emoji} ${currentCard.term}`,
+          body: currentCard[defKey],
+          extra: `Ditt val tillhörde begreppet: "${selectedCard.term}".`
+        });
+      }
+    }
+
+    el.expertForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!state.isAnswering) return;
+
+      const rawInput = el.expertInput.value.trim();
+      if (!rawInput) return;
+
+      state.isAnswering = false;
+      el.expertInput.blur();
+
+      const currentCard = state.deck[state.currentIndex];
+      const result = evaluateExpertAnswer(rawInput, currentCard.term);
+
+      if (result.isCorrect) {
+        state.score++;
+        AudioEngine.playCorrect();
+        showFeedback({
+          isCorrect: true,
+          title: `${currentCard.emoji} ${currentCard.term}`,
+          body: currentCard.definition,
+          extra: result.exactMatch
+            ? null
+            : `Exakt stavning: "${currentCard.term}" (ditt svar "${rawInput}" godkändes).`
+        });
+      } else {
+        state.missedCards.push(currentCard);
+        AudioEngine.playWrong();
+        showFeedback({
+          isCorrect: false,
+          title: `Rätt begrepp: ${currentCard.emoji} ${currentCard.term}`,
+          body: currentCard.definition,
+          extra: `Du skrev: "${rawInput}"`
+        });
+      }
+    });
+
+    function showFeedback({ isCorrect, title, body, extra }) {
+      // Dölj kortets framsida helt och visa ogenomskinlig feedback-ruta högst upp
+      el.cardFront.classList.add('hidden');
+      el.cardFeedback.classList.remove('hidden');
+
+      // Inaktivera svarsknapparna visuellt under feedback
+      Array.from(el.optionsContainer.children).forEach(btn => {
+        btn.disabled = true;
+        btn.classList.add('opacity-40', 'pointer-events-none');
+      });
+
+      // Färgsättning (ogenomskinlig grön eller röd)
+      if (isCorrect) {
+        el.cardFeedback.className = 'rounded-2xl p-3.5 sm:p-4 shadow-2xl border-2 border-emerald-400 bg-emerald-700 cursor-pointer relative overflow-hidden min-h-[148px] sm:min-h-[164px] flex flex-col justify-between';
+        el.feedbackBadge.textContent = '✓ Rätt svar!';
+      } else {
+        el.cardFeedback.className = 'rounded-2xl p-3.5 sm:p-4 shadow-2xl border-2 border-rose-400 bg-rose-700 cursor-pointer relative overflow-hidden min-h-[148px] sm:min-h-[164px] flex flex-col justify-between';
+        el.feedbackBadge.textContent = '✕ Fel svar';
+      }
+
+      el.feedbackTitle.textContent = title;
+      el.feedbackBody.textContent = body;
+
+      if (extra) {
+        el.feedbackExtra.textContent = extra;
+        el.feedbackExtra.classList.remove('hidden');
+      } else {
+        el.feedbackExtra.classList.add('hidden');
+      }
+
+      // Starta nedräkningsmätaren (1,8 sek vid rätt, 2,9 sek vid fel)
+      const durationMs = isCorrect ? 1800 : 2900;
+      el.feedbackTimerBar.classList.remove('animate-countdown');
+      void el.feedbackTimerBar.offsetWidth; // Tvinga reflow för att starta om animationen
+      el.feedbackTimerBar.style.animationDuration = `${durationMs}ms`;
+      el.feedbackTimerBar.classList.add('animate-countdown');
+
+      state.advanceTimer = setTimeout(() => {
+        advanceToNextCard();
+      }, durationMs);
+    }
+
+    function advanceToNextCard() {
+      clearTimeout(state.advanceTimer);
+      if (state.currentIndex + 1 < state.deck.length) {
+        state.currentIndex++;
+        renderCurrentCard();
+      } else {
+        finishGame();
+      }
+    }
+
+    // Spelaren kan trycka var som helst direkt på feedback-rutan för att hoppa vidare omedelbart
+    el.cardFeedback.addEventListener('click', () => {
+      AudioEngine.playClick();
+      advanceToNextCard();
+    });
+
+    el.btnQuitGame.addEventListener('click', () => {
+      clearTimeout(state.advanceTimer);
+      AudioEngine.playClick();
+      updateStartScreenUI();
+      switchView('start');
+    });
+
+    /**
+     * =========================================================================
+     * 9. RESULTATSKÄRM & NIVÅUPPLÅSNING
+     * =========================================================================
+     */
+    function finishGame() {
+      const total = state.deck.length;
+      const score = state.score;
+      const pct = Math.round((score / total) * 100);
+      const isPerfect = score === total;
+
+      if (isPerfect) {
+        AudioEngine.playFanfare();
+      }
+
+      // Lås upp nästa nivå i Standard-läget vid 10/10 rätt
+      let unlockedNewLevel = false;
+      if (state.mode === 'standard' && isPerfect && state.level < 3) {
+        const nextLvl = state.level + 1;
+        if (nextLvl > state.unlockedLevel) {
+          state.unlockedLevel = nextLvl;
+          localStorage.setItem(STORAGE_KEY, String(nextLvl));
+          unlockedNewLevel = true;
+        }
+      }
+
+      // Fyll i resultatskärmen
+      el.resultTag.textContent = state.mode === 'expert' ? 'Expertläge slutfört' : `Standard • Nivå ${state.level}`;
+      el.resultScore.textContent = score;
+      el.resultPercent.textContent = `${pct}%`;
+      el.resultBar.style.width = `${pct}%`;
+
+      if (isPerfect) {
+        el.resultHeading.textContent = 'Full pott! Lysande!';
+        el.resultPercent.className = 'text-2xl font-extrabold text-emerald-400';
+        if (unlockedNewLevel) {
+          el.resultMessage.textContent = `Imponerande! Du har låst upp Nivå ${state.level + 1}.`;
+        } else if (state.mode === 'standard' && state.level === 3) {
+          el.resultMessage.textContent = 'Du har bemästrat alla tre nivåer i Standardläget! Testa gärna Expertläget.';
+        } else {
+          el.resultMessage.textContent = 'Du satte samtliga 10 begrepp utan ett enda misstag.';
+        }
+      } else {
+        el.resultHeading.textContent = score >= 7 ? 'Bra kämpat!' : 'Fortsätt öva!';
+        el.resultPercent.className = score >= 7 ? 'text-2xl font-extrabold text-amber-400' : 'text-2xl font-extrabold text-rose-400';
+        el.resultMessage.textContent = state.mode === 'standard' && state.level < 3
+          ? `Du behöver 10/10 rätt för att låsa upp Nivå ${state.level + 1}. Repetera begreppen nedan och försök igen!`
+          : 'Gå igenom begreppen du missade nedan för att stärka minnet inför nästa omgång.';
+      }
+
+      // Visa "Nästa nivå"-knapp om spelaren klarade 10/10 på Nivå 1 eller 2
+      if (state.mode === 'standard' && isPerfect && state.level < 3) {
+        el.btnNextLevel.textContent = `Gå vidare till Nivå ${state.level + 1} →`;
+        el.btnNextLevel.classList.remove('hidden');
+      } else {
+        el.btnNextLevel.classList.add('hidden');
+      }
+
+      // Visa lista över missade begrepp
+      if (state.missedCards.length > 0) {
+        el.missedCount.textContent = state.missedCards.length;
+        el.missedList.innerHTML = '';
+        state.missedCards.forEach(card => {
+          const li = document.createElement('li');
+          li.className = 'bg-slate-950/90 border border-slate-800 rounded-xl p-2.5';
+          li.innerHTML = `
+            <div class="text-xs font-bold text-amber-400 mb-0.5">${card.emoji} ${card.term}</div>
+            <div class="text-[11px] text-slate-300 leading-snug">${card.definition}</div>
+          `;
+          el.missedList.appendChild(li);
+        });
+        el.missedSection.classList.remove('hidden');
+      } else {
+        el.missedSection.classList.add('hidden');
+      }
+
+      switchView('result');
+    }
+
+    el.btnNextLevel.addEventListener('click', () => {
+      AudioEngine.playClick();
+      startGame('standard', state.level + 1);
+    });
+
+    el.btnRetry.addEventListener('click', () => {
+      AudioEngine.playClick();
+      startGame(state.mode, state.level);
+    });
+
+    el.btnHome.addEventListener('click', () => {
+      AudioEngine.playClick();
+      updateStartScreenUI();
+      switchView('start');
+    });
+
+    // Initiera startskärm vid sidladdning
+    window.addEventListener('DOMContentLoaded', () => {
+      updateStartScreenUI();
+    });
+  </script>
+</body>
+</html>
